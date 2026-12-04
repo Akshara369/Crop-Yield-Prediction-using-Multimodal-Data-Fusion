@@ -73,32 +73,40 @@ def css(theme: str) -> str:
         top: .4rem;
         z-index: 1000;
         box-sizing: border-box;
-        padding: .2rem .65rem;
-        margin-bottom: 1rem;
-        min-height: 50px;
+        padding: .4rem 1rem;
+        margin-bottom: 1.1rem;
+        min-height: 68px;
         border: 1px solid {"#29463a" if dark else "#e0e8e3"};
         border-radius: 12px;
         background: {"#13271e" if dark else "#ffffff"};
         box-shadow: 0 2px 10px rgba(31, 41, 55, .06);
     }}
     .st-key-app_header [data-testid="stVerticalBlock"] {{ gap:0; }}
-    .st-key-app_header [data-testid="stHorizontalBlock"] {{ align-items:center; min-height:42px; }}
+    .st-key-app_header [data-testid="stHorizontalBlock"] {{ align-items:center; min-height:56px; gap:.75rem; }}
     .st-key-app_header [data-testid="stElementContainer"],
     .st-key-app_header [data-testid="stMarkdown"] {{ margin-bottom:0 !important; }}
     .st-key-app_header [data-testid="stRadio"] > label {{ display:none; }}
-    .st-key-app_header [role="radiogroup"] {{ display:flex; justify-content:center; gap:.35rem; }}
+    .st-key-app_header [role="radiogroup"] {{ display:flex; width:100%; justify-content:space-between; gap:1.5rem; }}
     .st-key-app_header [role="radiogroup"] > label {{
-        min-height: 36px;
-        padding: .3rem .65rem;
-        border: 1px solid transparent;
-        border-radius: 9px;
-        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+        box-sizing:border-box;
+        flex:1 1 0;
+        max-width:none;
+        min-height:46px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        white-space:nowrap;
+        padding:.55rem 1rem;
+        border:1px solid {"#345744" if dark else "#dce8df"};
+        border-radius:12px;
+        background:{"#172e23" if dark else "#f8faf9"};
+        transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,transform 180ms ease;
     }}
-    .st-key-app_header [role="radiogroup"] > label:hover {{ background:{"#203b2d" if dark else "#f3f7f4"}; border-color:{"#29463a" if dark else "#e0e8e3"}; }}
+    .st-key-app_header [role="radiogroup"] > label:hover {{ background:{"#203b2d" if dark else "#eef5f0"}; border-color:{"#527760" if dark else "#b9d3c1"}; transform:translateY(-1px); }}
     .st-key-app_header [role="radiogroup"] > label:focus-within {{ outline:2px solid #2e8b57; outline-offset:2px; }}
-    .st-key-app_header [role="radiogroup"] > label:has(input:checked) {{ background:{"#203b2d" if dark else "#e8f2ec"}; border-color:{"#315c45" if dark else "#d6e5db"}; }}
-    .st-key-app_header [role="radiogroup"] > label:has(input:checked) p {{ color:{"#a4d6b8" if dark else "#174d38"} !important; font-weight:700 !important; }}
-    .st-key-app_header [role="radiogroup"] > label p {{ margin:0; }}
+    .st-key-app_header [role="radiogroup"] > label:has(input:checked) {{ background:{"#244a35" if dark else "#e6f2e9"}; border-color:{"#5c8b69" if dark else "#a9cdb4"}; box-shadow:inset 0 -3px 0 #2e8b57; }}
+    .st-key-app_header [role="radiogroup"] > label:has(input:checked) p {{ color:{"#c4e8ce" if dark else "#174d38"} !important; font-weight:750 !important; }}
+    .st-key-app_header [role="radiogroup"] > label p {{ margin:0; font-size:.95rem; }}
     .topbar {{
         position: sticky;
         top: .4rem;
@@ -118,18 +126,18 @@ def css(theme: str) -> str:
         display: flex;
         align-items: center;
         gap: .7rem;
-        height: 40px;
+        height: 48px;
         min-width: 0;
         flex-wrap: nowrap;
         margin-bottom: 0;
-        transform: translateY(-.5rem);
+        transform: translateY(-.45rem);
     }}
     .brand-mark {{
         box-sizing: border-box;
-        width: 38px;
-        height: 38px;
-        flex: 0 0 38px;
-        border-radius: 10px;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 12px;
         display: grid;
         place-items: center;
         color: white;
@@ -324,16 +332,19 @@ def css(theme: str) -> str:
         box-shadow: 0 12px 24px rgba(34,201,122,.20) !important;
     }}
     .st-key-theme_toggle {{
-        position: absolute;
-        top: 50%;
-        right: .65rem;
-        transform: translateY(-50%);
+        width:100%;
+        display:flex;
+        justify-content:flex-end;
     }}
     .st-key-theme_toggle button {{
         width: 44px;
         height: 44px;
         padding: 0 !important;
-        border-radius: 50% !important;
+        border-radius: 10px !important;
+        border: 1px solid var(--border) !important;
+        background: {"#1d382a" if dark else "#f7faf8"} !important;
+        color: var(--text) !important;
+        box-shadow: none !important;
         font-size: 1.2rem !important;
     }}
     div[data-testid="stMetric"] {{
@@ -430,6 +441,8 @@ def css(theme: str) -> str:
         font-weight: 600 !important;
     }}
     @media (max-width: 900px) {{
+        .st-key-app_header [role="radiogroup"] {{ flex-wrap:wrap; }}
+        .st-key-app_header [role="radiogroup"] > label {{ max-width:none; }}
         .st-key-modality_contribution [data-testid="stVerticalBlock"] {{
             min-height: 0;
             display: block;
@@ -745,7 +758,7 @@ def make_map(coords_df: pd.DataFrame, df: pd.DataFrame, metric: str = "Yield"):
 
 def topbar():
     with st.container(key="app_header"):
-        left, navigation, right = st.columns([2.2, 1.7, .7], vertical_alignment="center")
+        left, navigation, right = st.columns([1.0, 2.5, .45], vertical_alignment="center")
         with left:
             st.markdown(
                 """
@@ -757,7 +770,7 @@ def topbar():
                 unsafe_allow_html=True,
             )
         with navigation:
-            pages = {"Home": "Dashboard", "Crop Prediction": "Prediction"}
+            pages = {"Home": "Dashboard", "Crop Prediction": "Yield Forecast"}
             choice = st.radio(
                 "Navigation",
                 list(pages.keys()),
@@ -1049,7 +1062,7 @@ def home_dashboard(data, models_dict):
                 <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 0.75rem; line-height: 1.45;">
                     Explore crop yield estimates with multimodal fusion and compare rainfall and fertilizer scenarios.
                 </p>
-                <div class="small-muted">💡 Navigate to <b>📈 Yield Forecast</b> in the sidebar to perform predictions.</div>
+                <div class="small-muted">💡 Open <b>Yield Forecast</b> from the top navigation to run predictions.</div>
             </div>
             """,
             unsafe_allow_html=True,
