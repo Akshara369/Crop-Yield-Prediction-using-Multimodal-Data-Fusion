@@ -122,11 +122,7 @@ def css(theme: str) -> str:
         min-width: 0;
         flex-wrap: nowrap;
         margin-bottom: 0;
-    }}
-    .brand > div:last-child {{
-        display: flex;
-        align-items: center;
-        min-height: 38px;
+        transform: translateY(-.5rem);
     }}
     .brand-mark {{
         box-sizing: border-box;
@@ -326,6 +322,19 @@ def css(theme: str) -> str:
         color: white !important;
         font-weight: 900 !important;
         box-shadow: 0 12px 24px rgba(34,201,122,.20) !important;
+    }}
+    .st-key-theme_toggle {{
+        position: absolute;
+        top: 50%;
+        right: .65rem;
+        transform: translateY(-50%);
+    }}
+    .st-key-theme_toggle button {{
+        width: 44px;
+        height: 44px;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        font-size: 1.2rem !important;
     }}
     div[data-testid="stMetric"] {{
         background: var(--panel);
@@ -742,7 +751,7 @@ def topbar():
                 """
                 <div class="brand">
                     <div class="brand-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 5-8 16-9 0 11-4 16-9 16Z"/><path d="M8 16c2-3 5-5 9-7"/><path d="M12 20c0-3 1-5 3-7"/></svg></div>
-                    <div><h1>AgroVista</h1></div>
+                    <h1>AgroVista</h1>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -758,8 +767,10 @@ def topbar():
                 key="dashboard_navigation",
             )
         with right:
-            toggle_label = "Light mode" if st.session_state.theme == "dark" else "Dark mode"
-            if st.button(toggle_label, help="Toggle dark mode", use_container_width=True):
+            is_dark = st.session_state.theme == "dark"
+            toggle_icon = "☀️" if is_dark else "🌙"
+            toggle_help = "Switch to light mode" if is_dark else "Switch to dark mode"
+            if st.button(toggle_icon, help=toggle_help, key="theme_toggle"):
                 st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
                 st.rerun()
     return choice
