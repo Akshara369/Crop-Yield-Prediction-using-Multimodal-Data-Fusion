@@ -911,31 +911,7 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
         st.info(f"No satellite imagery is available for {state} · {crop}.")
     st.caption(f"Prediction model Year feature is fixed to {int(default_year)} (latest observed record). The multimodal model uses its stored year-keyed embeddings when available; this imagery selector is display-only and does not feed the model.")
 
-    if use_multi:
-        uploaded_scene = st.file_uploader(
-            "Upload Custom Drone / Satellite Scene (Optional)",
-            type=["png", "jpg", "jpeg"],
-            help="Upload a field image to test custom canopy features.",
-        )
-        if uploaded_scene:
-            st.image(uploaded_scene, caption="Uploaded Field Image", width=260)
     st.markdown("</div>", unsafe_allow_html=True)
-    # Satellite modality preview appears below the inputs and results.
-    if use_multi:
-        st.markdown('<div class="panel" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
-        st.markdown(f'<div class="panel-title">🛰️ Satellite Remote Sensing & Canopy Modality — {pred_data["state"]} ({pred_data["crop"]})</div>', unsafe_allow_html=True)
-
-        rgb_img, ndvi_img = get_satellite_preview_images(pred_data["state"], pred_data["crop"])
-        ic1, ic2 = st.columns(2)
-        if rgb_img and ndvi_img:
-            with ic1:
-                st.image(str(rgb_img), caption=f"{pred_data['state']} Sentinel-2 RGB Composite", use_container_width=True)
-            with ic2:
-                st.image(str(ndvi_img), caption=f"{pred_data['state']} MODIS/Sentinel NDVI Canopy Index Map", use_container_width=True)
-        else:
-            st.info(f"Using regional satellite canopy profile for **{pred_data['state']} ({pred_data['crop']})**.")
-
-        st.markdown("</div>", unsafe_allow_html=True)
 
 
 def home_dashboard(data, models_dict):
@@ -1026,8 +1002,7 @@ def home_dashboard(data, models_dict):
             <div class="panel" style="border-left: 4px solid var(--accent); background: rgba(34,197,94,0.06);">
                 <div class="panel-title" style="margin-bottom: 0.35rem;">🚀 AI Yield Forecasting</div>
                 <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 0.75rem; line-height: 1.45;">
-                    Generate real-time yield forecasts using our multimodal deep fusion model (Satellite CNN + Tabular MLP) or gradient boosted baselines.
-                    Simulate rainfall and fertilizer scenarios, and review the available model inputs.
+                    Explore crop yield estimates with multimodal fusion and compare rainfall and fertilizer scenarios.
                 </p>
                 <div class="small-muted">💡 Navigate to <b>📈 Yield Forecast</b> in the sidebar to perform predictions.</div>
             </div>
