@@ -37,19 +37,19 @@ def css(theme: str) -> str:
     return f"""
     <style>
     :root {{
-        --bg: {"#071b2a" if dark else "#eef5f1"};
-        --panel: {"#112b3d" if dark else "#ffffff"};
-        --panel-soft: {"#0e2334" if dark else "#f8fbff"};
-        --border: {"rgba(130, 190, 255, 0.28)" if dark else "rgba(35, 95, 125, 0.15)"};
-        --text: {"#edf7ff" if dark else "#0f2336"};
-        --muted: {"#b0c7d8" if dark else "#587083"};
+        --bg: {"#081a27" if dark else "#eef5f1"};
+        --panel: {"#102a3b" if dark else "#ffffff"};
+        --panel-soft: {"#0b2130" if dark else "#f8fbff"};
+        --border: {"rgba(150, 188, 208, 0.24)" if dark else "rgba(35, 95, 125, 0.15)"};
+        --text: {"#f4f8fc" if dark else "#0f2336"};
+        --muted: {"#c0cfdb" if dark else "#587083"};
         --green: #22c97a;
         --blue: #2ea8ff;
         --shadow: {"0 18px 42px rgba(3, 11, 21, 0.42)" if dark else "0 16px 35px rgba(31,78,96,.10)"};
     }}
     .stApp {{
         background:
-            radial-gradient(circle at 18% -8%, {"rgba(34,201,122,.18)" if dark else "rgba(34,201,122,.20)"}, transparent 28%),
+            radial-gradient(circle at 18% -8%, {"rgba(34,201,122,.12)" if dark else "rgba(34,201,122,.20)"}, transparent 28%),
             linear-gradient(135deg, var(--bg), {"#0a2031" if dark else "#f8fbff"});
         color: var(--text);
     }}
@@ -104,9 +104,45 @@ def css(theme: str) -> str:
     }}
     .st-key-app_header [role="radiogroup"] > label:hover {{ background:{"#203b2d" if dark else "#eef5f0"}; border-color:{"#527760" if dark else "#b9d3c1"}; transform:translateY(-1px); }}
     .st-key-app_header [role="radiogroup"] > label:focus-within {{ outline:2px solid #2e8b57; outline-offset:2px; }}
+<<<<<<< Updated upstream
     .st-key-app_header [role="radiogroup"] > label:has(input:checked) {{ background:{"#244a35" if dark else "#e6f2e9"}; border-color:{"#5c8b69" if dark else "#a9cdb4"}; box-shadow:inset 0 -3px 0 #2e8b57; }}
     .st-key-app_header [role="radiogroup"] > label:has(input:checked) p {{ color:{"#c4e8ce" if dark else "#174d38"} !important; font-weight:750 !important; }}
     .st-key-app_header [role="radiogroup"] > label p {{ margin:0; font-size:.95rem; }}
+=======
+    .st-key-app_header [role="radiogroup"] > label:has(input:checked) {{ background:{"#203b2d" if dark else "#e8f2ec"}; border-color:{"#315c45" if dark else "#d6e5db"}; }}
+    .st-key-app_header [role="radiogroup"] > label:has(input:checked) p {{ color:{"#a4d6b8" if dark else "#174d38"} !important; font-weight:700 !important; }}
+    .st-key-app_header [role="radiogroup"] > label p {{ margin:0; }}
+    .st-key-app_header label[data-testid="stRadioOption"] {{
+        min-height: 36px;
+        padding: .3rem .65rem;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }}
+    .st-key-app_header label[data-testid="stRadioOption"]:hover {{
+        background: {"#203b2d" if dark else "#f3f7f4"};
+        border-color: {"#29463a" if dark else "#e0e8e3"};
+    }}
+    .st-key-app_header label[data-testid="stRadioOption"][data-selected="true"] {{
+        background: {"#203b2d" if dark else "#e8f2ec"};
+        border-color: {"#315c45" if dark else "#d6e5db"};
+    }}
+    .st-key-app_header label[data-testid="stRadioOption"][data-selected="true"] p {{
+        color: {"#a4d6b8" if dark else "#174d38"} !important;
+        font-weight: 700 !important;
+    }}
+    .st-key-app_header label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {{
+        background-color: {"#35b985" if dark else "#22a36a"} !important;
+        border-color: {"#35b985" if dark else "#22a36a"} !important;
+    }}
+    .st-key-app_header label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child > div {{
+        background-color: {"#35b985" if dark else "#22a36a"} !important;
+    }}
+    .st-key-app_header label[data-testid="stRadioOption"]:focus-within {{
+        outline: 2px solid #2e8b57;
+        outline-offset: 2px;
+    }}
+>>>>>>> Stashed changes
     .topbar {{
         position: sticky;
         top: .4rem;
@@ -323,13 +359,29 @@ def css(theme: str) -> str:
         font-size: .8rem;
         line-height: 1.3;
     }}
-    .stButton > button {{
+    .stButton > button,
+    [data-testid="stFormSubmitButton"] button {{
         border-radius: 12px !important;
         border: 0 !important;
         background: linear-gradient(135deg, #18c777, #2ea8ff) !important;
         color: white !important;
         font-weight: 900 !important;
         box-shadow: 0 12px 24px rgba(34,201,122,.20) !important;
+        transition: filter 160ms ease, transform 160ms ease;
+    }}
+    .stButton > button:hover:not(:disabled),
+    [data-testid="stFormSubmitButton"] button:hover:not(:disabled) {{
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }}
+    .stButton > button:disabled,
+    [data-testid="stFormSubmitButton"] button:disabled {{
+        background: {"linear-gradient(135deg, #245c50, #24536c)" if dark else "linear-gradient(135deg, #dcefe5, #e1edf4)"} !important;
+        border: 1px solid {"#3b6b66" if dark else "#c9ded2"} !important;
+        color: {"#e1f1ec" if dark else "#38566a"} !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+        cursor: not-allowed;
     }}
     .st-key-theme_toggle {{
         width:100%;
@@ -346,6 +398,10 @@ def css(theme: str) -> str:
         color: var(--text) !important;
         box-shadow: none !important;
         font-size: 1.2rem !important;
+        background: {"#173a36" if dark else "#ffffff"} !important;
+        border: 1px solid {"#3b6659" if dark else "#d7e1dc"} !important;
+        color: var(--text) !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .12) !important;
     }}
     div[data-testid="stMetric"] {{
         background: var(--panel);
@@ -355,6 +411,20 @@ def css(theme: str) -> str:
     }}
     div[data-testid="stMetric"] label, div[data-testid="stMetric"] [data-testid="stMetricDelta"] {{
         color: var(--muted) !important;
+    }}
+    div[data-testid="stCaptionContainer"],
+    div[data-testid="stCaptionContainer"] p {{
+        color: var(--muted) !important;
+    }}
+    div[data-testid="stProgress"] [role="progressbar"] {{
+        background-color: {"#1b3546" if dark else "#e5edf2"} !important;
+    }}
+    div[data-testid="stProgress"] [role="progressbar"] > div {{
+        background-color: {"#35b985" if dark else "#22a36a"} !important;
+    }}
+    div[data-testid="stProgress"] [data-testid="stMarkdownContainer"] p {{
+        color: var(--text) !important;
+        font-weight: 600 !important;
     }}
     header[data-testid="stHeader"] {{
         background: transparent !important;
@@ -405,6 +475,25 @@ def css(theme: str) -> str:
         background-color: {"#0f2638" if dark else "#ffffff"} !important;
         border-color: var(--border) !important;
         color: var(--text) !important;
+        color-scheme: {"dark" if dark else "light"};
+    }}
+    div[data-testid="stSelectbox"] [role="group"] {{
+        background-color: {"#0f2638" if dark else "#ffffff"} !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 9px;
+        color-scheme: {"dark" if dark else "light"};
+    }}
+    div[data-testid="stSelectbox"] [role="combobox"] {{
+        background: transparent !important;
+        color: var(--text) !important;
+    }}
+    div[data-testid="stSelectbox"] button[aria-haspopup="listbox"] {{
+        background: transparent !important;
+        color: var(--muted) !important;
+    }}
+    div[data-testid="stSelectbox"] [role="group"]:focus-within {{
+        border-color: #35b985 !important;
+        box-shadow: 0 0 0 2px rgba(53, 185, 133, .18);
     }}
     div[data-baseweb="select"] * {{
         color: var(--text) !important;
@@ -418,12 +507,38 @@ def css(theme: str) -> str:
     li[data-baseweb="menu-item"]:hover {{
         background-color: {"#163750" if dark else "#f0f8ff"} !important;
     }}
+    [role="listbox"] {{
+        background-color: {"#0c2132" if dark else "#ffffff"} !important;
+        border: 1px solid var(--border) !important;
+    }}
+    [role="option"] {{
+        color: var(--text) !important;
+    }}
+    [role="option"]:hover,
+    [role="option"][data-focused="true"] {{
+        background-color: {"#163750" if dark else "#f0f8ff"} !important;
+    }}
     /* Number Inputs */
     div[data-baseweb="input"] > div,
     div[data-baseweb="base-input"] > input {{
         background-color: {"#0f2638" if dark else "#ffffff"} !important;
         border-color: var(--border) !important;
         color: var(--text) !important;
+        color-scheme: {"dark" if dark else "light"};
+    }}
+    div[data-testid="stNumberInput"] input,
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stTextArea"] textarea {{
+        background-color: {"#0f2638" if dark else "#ffffff"} !important;
+        border-color: var(--border) !important;
+        color: var(--text) !important;
+        color-scheme: {"dark" if dark else "light"};
+    }}
+    div[data-baseweb="input"] input,
+    div[data-baseweb="base-input"] input {{
+        background-color: transparent !important;
+        color: var(--text) !important;
+        caret-color: var(--green);
     }}
     button[data-testid="stNumberInputStepDown"],
     button[data-testid="stNumberInputStepUp"] {{
