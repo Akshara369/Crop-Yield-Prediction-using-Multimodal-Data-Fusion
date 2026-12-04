@@ -914,6 +914,7 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
     st.markdown("</div>", unsafe_allow_html=True)
 
 
+
 def home_dashboard(data, models_dict):
     raw_df = data["raw"]
     coords_df = data["coords"]
