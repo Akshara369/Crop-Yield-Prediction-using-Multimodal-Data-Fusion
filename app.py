@@ -25,7 +25,7 @@ EXCLUDED_COLUMNS = {
 
 
 st.set_page_config(
-    page_title="Crop Yield Prediction",
+    page_title="AgroVista",
     page_icon="🌱",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -346,8 +346,6 @@ def css(theme: str) -> str:
     .stRadio label p,
     .stTextInput label,
     .stTextInput label p,
-    .stFileUploader label,
-    .stFileUploader label p,
     label[data-testid="stWidgetLabel"] {{
         color: {"#f0f8ff" if dark else "#0f2336"} !important;
         font-weight: 700 !important;
@@ -404,20 +402,6 @@ def css(theme: str) -> str:
     div[data-testid="stRadio"] label p {{
         color: var(--text) !important;
         font-weight: 600 !important;
-    }}
-    /* File uploader dropzone */
-    div[data-testid="stFileUploaderDropzone"] {{
-        background: {"#0c2132" if dark else "#f8fbff"} !important;
-        border: 1px dashed var(--border) !important;
-        color: var(--text) !important;
-    }}
-    div[data-testid="stFileUploaderDropzone"] * {{
-        color: var(--text) !important;
-    }}
-    div[data-testid="stFileUploaderDropzone"] button {{
-        background: {"#163750" if dark else "#e2edf5"} !important;
-        color: var(--text) !important;
-        border: 1px solid var(--border) !important;
     }}
     @media (max-width: 900px) {{
         .topbar, .tagline, .pipeline {{
@@ -608,7 +592,7 @@ def predict_yield(
 
         X_full = np.concatenate([X_tab, img_pca.reshape(1, -1)], axis=1)
         pred_val = float(model.predict(X_full)[0])
-        return pred_val, "Multimodal Fusion (Tabular + EfficientNetV2)"
+        return pred_val, "Multimodal Fusion"
 
     # Tabular branch
     if "tabular" in models_dict:
@@ -747,15 +731,8 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
     with col_input:
         st.markdown('<div class="panel-title">🌿 Forecasting Parameters</div>', unsafe_allow_html=True)
 
-        # Engine selector
-        model_mode = st.radio(
-            "Prediction Engine",
-            ["🛰️ Multimodal Fusion (Tabular + CNN)", "📊 Tabular Gradient Boosting"],
-            index=0,
-            horizontal=True,
-            help="Multimodal combines tabular soil/weather metrics with deep EfficientNetV2 satellite embeddings.",
-        )
-        use_multi = "Multimodal" in model_mode
+        # This page uses the multimodal prediction path only.
+        use_multi = True
 
         # Wrap in form to prevent constant re-rendering and eliminate stale prediction state
         with st.form("yield_prediction_form"):
@@ -865,7 +842,7 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
             unsafe_allow_html=True,
         )
 
-    # Satellite Modality Preview & Upload Section (Shifted downwards below inputs and results)
+    # Satellite modality preview appears below the inputs and results.
     if use_multi:
         st.markdown('<div class="panel" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
         st.markdown(f'<div class="panel-title">🛰️ Satellite Remote Sensing & Canopy Modality — {pred_data["state"]} ({pred_data["crop"]})</div>', unsafe_allow_html=True)
@@ -880,13 +857,6 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
         else:
             st.info(f"Using regional satellite canopy profile for **{pred_data['state']} ({pred_data['crop']})**.")
 
-        uploaded_scene = st.file_uploader(
-            "Upload Custom Drone / Satellite Scene (Optional)",
-            type=["png", "jpg", "jpeg"],
-            help="Upload a field image to test custom canopy features.",
-        )
-        if uploaded_scene:
-            st.image(uploaded_scene, caption="Uploaded Field Image", width=260)
         st.markdown("</div>", unsafe_allow_html=True)
 
 
@@ -979,7 +949,7 @@ def home_dashboard(data, models_dict):
                 <div class="panel-title" style="margin-bottom: 0.35rem;">🚀 AI Yield Forecasting</div>
                 <p style="font-size: 0.88rem; color: var(--text-dim); margin-bottom: 0.75rem; line-height: 1.45;">
                     Generate real-time yield forecasts using our multimodal deep fusion model (Satellite CNN + Tabular MLP) or gradient boosted baselines.
-                    Upload custom field scenes, simulate rainfall/fertilizer scenarios, and inspect modality attributions.
+                    Simulate rainfall and fertilizer scenarios, and review the available model inputs.
                 </p>
                 <div class="small-muted">💡 Navigate to <b>📈 Yield Forecast</b> in the sidebar to perform predictions.</div>
             </div>
