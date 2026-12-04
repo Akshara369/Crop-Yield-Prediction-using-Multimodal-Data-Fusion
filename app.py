@@ -59,8 +59,7 @@ def css(theme: str) -> str:
         max-width: 1500px;
     }}
     section[data-testid="stSidebar"] {{
-        background: {"linear-gradient(180deg,#081a2a,#0d2337)" if dark else "linear-gradient(180deg,#f8fffb,#e8f4f1)"};
-        border-right: 1px solid var(--border);
+        display: none;
     }}
     section[data-testid="stSidebar"] * {{
         color: var(--text);
@@ -68,40 +67,83 @@ def css(theme: str) -> str:
     div[data-testid="stSidebarNav"] {{
         display: none;
     }}
+    button[data-testid="collapsedControl"] {{ display:none; }}
+    .st-key-app_header {{
+        position: sticky;
+        top: .4rem;
+        z-index: 1000;
+        box-sizing: border-box;
+        padding: .2rem .65rem;
+        margin-bottom: 1rem;
+        min-height: 50px;
+        border: 1px solid {"#29463a" if dark else "#e0e8e3"};
+        border-radius: 12px;
+        background: {"#13271e" if dark else "#ffffff"};
+        box-shadow: 0 2px 10px rgba(31, 41, 55, .06);
+    }}
+    .st-key-app_header [data-testid="stVerticalBlock"] {{ gap:0; }}
+    .st-key-app_header [data-testid="stHorizontalBlock"] {{ align-items:center; min-height:42px; }}
+    .st-key-app_header [data-testid="stElementContainer"],
+    .st-key-app_header [data-testid="stMarkdown"] {{ margin-bottom:0 !important; }}
+    .st-key-app_header [data-testid="stRadio"] > label {{ display:none; }}
+    .st-key-app_header [role="radiogroup"] {{ display:flex; justify-content:center; gap:.35rem; }}
+    .st-key-app_header [role="radiogroup"] > label {{
+        min-height: 36px;
+        padding: .3rem .65rem;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }}
+    .st-key-app_header [role="radiogroup"] > label:hover {{ background:{"#203b2d" if dark else "#f3f7f4"}; border-color:{"#29463a" if dark else "#e0e8e3"}; }}
+    .st-key-app_header [role="radiogroup"] > label:focus-within {{ outline:2px solid #2e8b57; outline-offset:2px; }}
+    .st-key-app_header [role="radiogroup"] > label:has(input:checked) {{ background:{"#203b2d" if dark else "#e8f2ec"}; border-color:{"#315c45" if dark else "#d6e5db"}; }}
+    .st-key-app_header [role="radiogroup"] > label:has(input:checked) p {{ color:{"#a4d6b8" if dark else "#174d38"} !important; font-weight:700 !important; }}
+    .st-key-app_header [role="radiogroup"] > label p {{ margin:0; }}
     .topbar {{
+        position: sticky;
+        top: .4rem;
+        z-index: 1000;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
         padding: .85rem 1rem 1.05rem;
         border: 1px solid var(--border);
-        background: {"linear-gradient(180deg, rgba(16,34,49,.9), rgba(9,23,35,.86))" if dark else "rgba(255,255,255,.78)"};
-        box-shadow: var(--shadow);
-        border-radius: 18px;
-        backdrop-filter: blur(16px);
+        background: {"rgba(13,33,26,.96)" if dark else "rgba(255,255,255,.96)"};
+        box-shadow: 0 3px 14px rgba(15, 35, 28, .07);
+        border-radius: 14px;
         margin-bottom: 1rem;
     }}
     .brand {{
         display: flex;
         align-items: center;
-        gap: .9rem;
-        min-width: 220px;
-        flex-wrap: wrap;
+        gap: .7rem;
+        height: 40px;
+        min-width: 0;
+        flex-wrap: nowrap;
+        margin-bottom: 0;
+    }}
+    .brand > div:last-child {{
+        display: flex;
+        align-items: center;
+        min-height: 38px;
     }}
     .brand-mark {{
-        width: 52px;
-        height: 52px;
-        border-radius: 18px;
+        box-sizing: border-box;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 10px;
         display: grid;
         place-items: center;
         color: white;
         font-size: 1.75rem;
-        background: linear-gradient(145deg, #15c76f, #1e88e5);
-        box-shadow: 0 12px 24px rgba(34,201,122,.25);
+        background: #174d38;
+        box-shadow: none;
     }}
     .brand h1 {{
         margin: 0;
-        font-size: 1.55rem;
+        font-size: 1.15rem;
         line-height: 1.1;
         color: var(--text);
         letter-spacing: 0;
@@ -109,7 +151,7 @@ def css(theme: str) -> str:
     .brand p {{
         margin: .18rem 0 0;
         color: var(--muted);
-        font-size: .9rem;
+        font-size: .76rem;
     }}
     .tagline {{
         display: flex;
@@ -669,52 +711,35 @@ def make_map(coords_df: pd.DataFrame, df: pd.DataFrame, metric: str = "Yield"):
     return fig
 
 
-def sidebar_nav():
-    st.sidebar.markdown(
-        """
-        <div class="side-brand">
-            <div style="font-size:2.2rem;">🌱</div>
-            <div style="font-weight:900;font-size:1.15rem;">Crop Yield</div>
-            <div class="small-muted">Smart farm planning</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    pages = {
-        "Home": "🏠 Dashboard",
-        "Crop Prediction": "📈 Yield Forecast",
-    }
-    choice = st.sidebar.radio("Navigation", list(pages.keys()), format_func=lambda key: pages[key], label_visibility="collapsed")
-    st.sidebar.markdown('<div style="height:2rem;"></div><div class="small-muted">Actionable crop insights for better farm planning.</div>', unsafe_allow_html=True)
-    return choice
-
-
 def topbar():
-    left, right = st.columns([4, .35], vertical_alignment="center")
-    with left:
-        st.markdown(
-            """
-            <div class="topbar">
+    with st.container(key="app_header"):
+        left, navigation, right = st.columns([2.2, 1.7, .7], vertical_alignment="center")
+        with left:
+            st.markdown(
+                """
                 <div class="brand">
-                    <div class="brand-mark">🌾</div>
-                    <div>
-                        <h1>Crop Yield Prediction</h1>
-                        <p>Actionable field insights</p>
-                    </div>
+                    <div class="brand-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 5-8 16-9 0 11-4 16-9 16Z"/><path d="M8 16c2-3 5-5 9-7"/><path d="M12 20c0-3 1-5 3-7"/></svg></div>
+                    <div><h1>AgroVista</h1></div>
                 </div>
-                <div class="tagline">
-                    <span>Smarter Data</span><span>Better Insights</span><span>Higher Yields</span>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with right:
-        toggle_label = "☀️" if st.session_state.theme == "dark" else "🌙"
-        if st.button(toggle_label, help="Toggle dark mode"):
-            st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
-            st.rerun()
-
+                """,
+                unsafe_allow_html=True,
+            )
+        with navigation:
+            pages = {"Home": "Dashboard", "Crop Prediction": "Prediction"}
+            choice = st.radio(
+                "Navigation",
+                list(pages.keys()),
+                format_func=lambda key: pages[key],
+                label_visibility="collapsed",
+                horizontal=True,
+                key="dashboard_navigation",
+            )
+        with right:
+            toggle_label = "Light mode" if st.session_state.theme == "dark" else "Dark mode"
+            if st.button(toggle_label, help="Toggle dark mode", use_container_width=True):
+                st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
+                st.rerun()
+    return choice
 
 def prediction_panel(models_dict, reference_df, states, default_state, default_year, default_crop="Rice"):
     col_input, col_result = st.columns([1.1, 0.9], gap="large")
@@ -1064,8 +1089,8 @@ if "theme" not in st.session_state:
 st.markdown(css(st.session_state.theme), unsafe_allow_html=True)
 data = load_data()
 models_dict = load_models()
-page = sidebar_nav()
 topbar()
+page = st.session_state.get("dashboard_navigation", "Home")
 
 if page == "Home":
     home_dashboard(data, models_dict)
