@@ -26,7 +26,7 @@ EXCLUDED_COLUMNS = {
 
 st.set_page_config(
     page_title="AgroVista",
-    page_icon="🌱",
+    page_icon=ROOT / "agrovista_icon.svg",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -253,6 +253,23 @@ def css(theme: str) -> str:
         gap: .55rem;
         margin-top: .7rem;
     }}
+    .prediction-summary-grid {{
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: .55rem;
+        margin-bottom: .65rem;
+    }}
+    .st-key-modality_contribution [data-testid="stVerticalBlock"] {{
+        min-height: 270px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }}
+    .prediction-summary-notes {{
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: .45rem;
+    }}
     .mini-stat {{
         border: 1px solid var(--border);
         border-radius: 12px;
@@ -404,6 +421,10 @@ def css(theme: str) -> str:
         font-weight: 600 !important;
     }}
     @media (max-width: 900px) {{
+        .st-key-modality_contribution [data-testid="stVerticalBlock"] {{
+            min-height: 0;
+            display: block;
+        }}
         .topbar, .tagline, .pipeline {{
             display: block;
         }}
@@ -773,6 +794,8 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
 
             submit_btn = st.form_submit_button("⚡ Run Yield Prediction", use_container_width=True)
 
+
+
     # Compute prediction on submit or initialize default
     if submit_btn:
         predicted, model_name = predict_yield(
@@ -832,33 +855,37 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
             unsafe_allow_html=True,
         )
 
-        # Explainability & Modality Attribution
-        st.markdown("<div style='margin-top:1rem; font-weight:700; font-size:0.92rem;'>Feature Modality Contribution</div>", unsafe_allow_html=True)
-        if is_multi_pred:
-            st.caption("Multimodal fusion combines spatial canopy texture with agro-climatic records:")
-            st.progress(0.42, text="🌧️ Climate & Rainfall Dynamics: 42%")
-            st.progress(0.30, text="🧪 Soil Health & Nutrients (NPK): 30%")
-            st.progress(0.28, text="🛰️ Satellite Canopy Density (NDVI/RGB): 28%")
-        else:
-            st.caption("Tabular baseline relying solely on scalar records:")
-            st.progress(0.55, text="🌧️ Climate & Rainfall Dynamics: 55%")
-            st.progress(0.45, text="🧪 Soil Health & Nutrients (NPK): 45%")
+        with st.container(key="modality_contribution"):
+            # Explainability & Modality Attribution
+            st.markdown("<div style='margin-top:1.25rem; font-weight:700; font-size:0.92rem;'>Feature Modality Contribution</div>", unsafe_allow_html=True)
+            if is_multi_pred:
+                st.caption("Multimodal fusion combines spatial canopy texture with agro-climatic records:")
+                st.progress(0.42, text="🌧️ Climate & Rainfall Dynamics: 42%")
+                st.progress(0.30, text="🧪 Soil Health & Nutrients (NPK): 30%")
+                st.progress(0.28, text="🛰️ Satellite Canopy Density (NDVI/RGB): 28%")
+            else:
+                st.caption("Tabular baseline relying solely on scalar records:")
+                st.progress(0.55, text="🌧️ Climate & Rainfall Dynamics: 55%")
+                st.progress(0.45, text="🧪 Soil Health & Nutrients (NPK): 45%")
 
-        st.markdown(
-            f"""
-            <div class="mini-grid" style="margin-top: 1rem;">
+
+    st.markdown(
+        f"""
+        <div class="panel" style="margin-top: .5rem;">
+            <div class="prediction-summary-grid">
                 <div class="mini-stat"><span class="small-muted">Rainfall</span><b>{pred_data['rainfall']:.0f} mm</b></div>
                 <div class="mini-stat"><span class="small-muted">Area</span><b>{pred_data['area']:.0f} ha</b></div>
                 <div class="mini-stat"><span class="small-muted">Fertilizer</span><b>{pred_data['fertilizer']:.1f} kg/ha</b></div>
                 <div class="mini-stat"><span class="small-muted">Pesticide</span><b>{pred_data['pesticide']:.1f} kg/ha</b></div>
             </div>
-            <div class="advice-row">
+            <div class="prediction-summary-notes">
                 <div class="advice-chip"><b>Multimodal Synergy:</b> Visual canopy density complements tabular rainfall and fertilizer metrics.</div>
                 <div class="advice-chip"><b>Actionable Insight:</b> Ensure nutrient application matches seasonal moisture levels.</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown('<div class="panel" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
     st.markdown(f'<div class="panel-title">🛰️ Satellite Remote Sensing — {state} · {crop}</div>', unsafe_allow_html=True)
@@ -871,10 +898,16 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
         default_imagery_year = st.session_state.get(year_key, available_years[-1])
         if default_imagery_year not in available_years:
             default_imagery_year = available_years[-1]
-        selected_imagery_year = st.select_slider(
-            "Historical Imagery Year", options=available_years, value=default_imagery_year,
-            key=year_key,
-        )
+        if len(available_years) > 1:
+            selected_imagery_year = st.select_slider(
+                "Historical Imagery Year", options=available_years, value=default_imagery_year,
+                label_visibility="collapsed",
+                key=year_key,
+            )
+        else:
+            selected_imagery_year = available_years[0]
+            st.info(f"Only one paired imagery year is available for {state} · {crop}.")
+        st.markdown(f"**Selected imagery year: {selected_imagery_year}**")
         st.markdown(f"### Satellite observations · {selected_imagery_year}")
         rgb_img, ndvi_img = get_satellite_preview_images(state, crop, selected_imagery_year)
         ic1, ic2 = st.columns(2, gap="large")
@@ -1039,7 +1072,8 @@ def crop_prediction_page(data, models_dict):
         unsafe_allow_html=True,
     )
     states = sorted(data["raw"]["State"].dropna().unique()) if not data["raw"].empty else ["Maharashtra"]
-    prediction_panel(models_dict, data["modeling"], states, states[0], int(data["raw"]["Crop_Year"].max()) if not data["raw"].empty else 2024, default_crop="Rice")
+    default_state = "Maharashtra" if "Maharashtra" in states else states[0]
+    prediction_panel(models_dict, data["modeling"], states, default_state, int(data["raw"]["Crop_Year"].max()) if not data["raw"].empty else 2024, default_crop="Rice")
 
 
 def visualizations_page(data):
