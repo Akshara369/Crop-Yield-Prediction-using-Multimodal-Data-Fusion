@@ -494,7 +494,7 @@ def load_models():
     return models
 
 
-def get_satellite_preview_images(state: str, crop: str) -> tuple[Path | None, Path | None]:
+def satellite_image_pairs(state: str, crop: str, year: int) -> dict[str, tuple[Path, Path]]:
     state_slug = re.sub(r"[^a-z0-9]+", "_", state.lower()).strip("_")
     crop_tokens = [c for c in re.findall(r"[a-z0-9]+", crop.lower()) if c not in ("green", "gram")]
     if not crop_tokens:
@@ -503,16 +503,34 @@ def get_satellite_preview_images(state: str, crop: str) -> tuple[Path | None, Pa
 
     img_dir = ROOT / "datasets" / "test_images"
     if not img_dir.exists():
-        return None, None
-    rgb_matches = list(img_dir.rglob(f"*{state_slug}*{main_token}*rgb*.png"))
-    ndvi_matches = list(img_dir.rglob(f"*{state_slug}*{main_token}*ndvi*.png"))
-    if not rgb_matches:
-        rgb_matches = list(img_dir.rglob(f"*{main_token}*rgb*.png"))
-    if not ndvi_matches:
-        ndvi_matches = list(img_dir.rglob(f"*{main_token}*ndvi*.png"))
-    rgb_path = rgb_matches[0] if rgb_matches else None
-    ndvi_path = ndvi_matches[0] if ndvi_matches else None
-    return rgb_path, ndvi_path
+        return {}
+    year_dir = img_dir / str(year)
+    if not year_dir.exists():
+        return {}
+    rgb_matches = list(year_dir.rglob(f"*{state_slug}*{main_token}*rgb*.png"))
+    ndvi_matches = list(year_dir.rglob(f"*{state_slug}*{main_token}*ndvi*.png"))
+    normalize = lambda path, suffix: re.sub(r"_gee$", "", re.sub(rf"_{suffix}$", "", path.stem))
+    rgb_by_stem = {normalize(path, "rgb"): path for path in rgb_matches}
+    ndvi_by_stem = {normalize(path, "ndvi"): path for path in ndvi_matches}
+    paired_stems = sorted(rgb_by_stem.keys() & ndvi_by_stem.keys())
+    return {stem: (rgb_by_stem[stem], ndvi_by_stem[stem]) for stem in paired_stems}
+
+
+def get_satellite_preview_images(state: str, crop: str, year: int) -> tuple[Path | None, Path | None]:
+    pairs = satellite_image_pairs(state, crop, year)
+    return next(iter(pairs.values()), (None, None))
+
+
+def satellite_years(state: str, crop: str) -> list[int]:
+    img_dir = ROOT / "datasets" / "test_images"
+    if not img_dir.exists():
+        return []
+    return sorted(
+        int(year_dir.name)
+        for year_dir in img_dir.iterdir()
+        if year_dir.is_dir() and year_dir.name.isdigit()
+        and satellite_image_pairs(state, crop, int(year_dir.name))
+    )
 
 
 def select_reference_row(reference_df: pd.DataFrame, crop: str, state: str, season: str) -> pd.Series:
@@ -757,17 +775,15 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
         )
         use_multi = "Multimodal" in model_mode
 
-        # Wrap in form to prevent constant re-rendering and eliminate stale prediction state
-        with st.form("yield_prediction_form"):
-            r1_c1, r1_c2 = st.columns(2)
-            state_idx = states.index(default_state) if default_state in states else 0
-            state = r1_c1.selectbox("State", states, index=state_idx)
-            crop_idx = TARGET_CROPS.index(default_crop) if default_crop in TARGET_CROPS else 0
-            crop = r1_c2.selectbox("Crop", TARGET_CROPS, index=crop_idx)
+        region_col, crop_col = st.columns(2)
+        state_idx = states.index(default_state) if default_state in states else 0
+        state = region_col.selectbox("State", states, index=state_idx, key="forecast_state")
+        crop_idx = TARGET_CROPS.index(default_crop) if default_crop in TARGET_CROPS else 0
+        crop = crop_col.selectbox("Crop", TARGET_CROPS, index=crop_idx, key="forecast_crop")
 
-            r2_c1, r2_c2 = st.columns(2)
-            season = r2_c1.selectbox("Season", SEASONS)
-            year = r2_c2.slider("Year", 1997, 2025, int(default_year))
+        # Year is a model feature, fixed to the latest observed record. The imagery year is independent.
+        with st.form("yield_prediction_form"):
+            season = st.selectbox("Season", SEASONS)
 
             st.markdown("##### 🧪 Agricultural & Climate Inputs")
             c1, c2 = st.columns(2)
@@ -783,7 +799,7 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
     # Compute prediction on submit or initialize default
     if submit_btn:
         predicted, model_name = predict_yield(
-            models_dict, reference_df, crop, state, season, year, area, rainfall, fertilizer, pesticide, use_multimodal=use_multi
+            models_dict, reference_df, crop, state, season, int(default_year), area, rainfall, fertilizer, pesticide, use_multimodal=use_multi
         )
         st.session_state.active_prediction = {
             "score": predicted,
@@ -801,7 +817,7 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
     pred_data = st.session_state.get("active_prediction", None)
     if pred_data is None:
         predicted, model_name = predict_yield(
-            models_dict, reference_df, crop, state, season, year, area, rainfall, fertilizer, pesticide, use_multimodal=use_multi
+            models_dict, reference_df, crop, state, season, int(default_year), area, rainfall, fertilizer, pesticide, use_multimodal=use_multi
         )
         pred_data = {
             "score": predicted,
@@ -818,6 +834,8 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
 
     with col_result:
         st.markdown('<div class="panel-title">📊 Forecast Results & Explainability</div>', unsafe_allow_html=True)
+        if pred_data["state"] != state or pred_data["crop"] != crop:
+            st.info(f"Forecast shown is for {pred_data['crop']} · {pred_data['state']}. Run prediction to refresh it for the current State and Crop selections.")
         score = pred_data["score"]
         is_multi_pred = pred_data["is_multimodal"]
         label = "High Yield" if score >= 4.0 else "Moderate Yield" if score >= 2.0 else "Low Yield"
@@ -865,21 +883,58 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
             unsafe_allow_html=True,
         )
 
-    # Satellite Modality Preview & Upload Section (Shifted downwards below inputs and results)
+    st.markdown('<div class="panel" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
+    st.markdown(f'<div class="panel-title">🛰️ Satellite Remote Sensing — {state} · {crop}</div>', unsafe_allow_html=True)
+    st.caption("Explore satellite observations from different years for the selected region. This selection controls the displayed imagery and does not independently determine the forecast.")
+    available_years = satellite_years(state, crop)
+    if available_years:
+        safe_state = re.sub(r"[^a-z0-9]+", "_", state.lower())
+        safe_crop = re.sub(r"[^a-z0-9]+", "_", crop.lower())
+        year_key = f"satellite_year_{safe_state}_{safe_crop}"
+        default_imagery_year = st.session_state.get(year_key, available_years[-1])
+        if default_imagery_year not in available_years:
+            default_imagery_year = available_years[-1]
+        selected_imagery_year = st.select_slider(
+            "Historical Imagery Year", options=available_years, value=default_imagery_year,
+            key=year_key,
+        )
+        st.markdown(f"### Satellite observations · {selected_imagery_year}")
+        rgb_img, ndvi_img = get_satellite_preview_images(state, crop, selected_imagery_year)
+        ic1, ic2 = st.columns(2, gap="large")
+        with ic1:
+            if rgb_img:
+                st.image(str(rgb_img), caption=f"Satellite RGB composite · {selected_imagery_year}", use_container_width=True)
+            else:
+                st.info("RGB image unavailable for this year.")
+        with ic2:
+            if ndvi_img:
+                st.image(str(ndvi_img), caption=f"NDVI vegetation index · {selected_imagery_year}", use_container_width=True)
+            else:
+                st.info("NDVI image unavailable for this year.")
+        satellite_data = load_data().get("satellite", pd.DataFrame())
+        metadata = pd.DataFrame()
+        if not satellite_data.empty and {"State", "Crop", "Year"}.issubset(satellite_data.columns):
+            metadata = satellite_data[
+                satellite_data["State"].astype(str).str.casefold().eq(state.casefold())
+                & satellite_data["Crop"].astype(str).str.casefold().eq(crop.casefold())
+                & pd.to_numeric(satellite_data["Year"], errors="coerce").eq(selected_imagery_year)
+            ]
+        m1, m2, m3 = st.columns(3)
+        source = ", ".join(metadata["Satellite_Source"].dropna().astype(str).unique()) if not metadata.empty and "Satellite_Source" in metadata else "Not recorded"
+        period = "Not recorded"
+        if not metadata.empty and {"Start_Date", "End_Date"}.issubset(metadata.columns):
+            periods = metadata[["Start_Date", "End_Date"]].dropna().astype(str).drop_duplicates()
+            if not periods.empty:
+                period = " – ".join(periods.iloc[0].tolist())
+        availability = "RGB and NDVI available" if rgb_img and ndvi_img else "Partial imagery" if rgb_img or ndvi_img else "No paired images"
+        m1.caption(f"Satellite source: {source}")
+        m2.caption(f"Observation period: {period}")
+        m3.caption(f"Image availability: {availability}")
+    else:
+        st.info(f"No satellite imagery is available for {state} · {crop}.")
+    st.caption(f"Prediction model Year feature is fixed to {int(default_year)} (latest observed record). The multimodal model uses its stored year-keyed embeddings when available; this imagery selector is display-only and does not feed the model.")
+
     if use_multi:
-        st.markdown('<div class="panel" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
-        st.markdown(f'<div class="panel-title">🛰️ Satellite Remote Sensing & Canopy Modality — {pred_data["state"]} ({pred_data["crop"]})</div>', unsafe_allow_html=True)
-
-        rgb_img, ndvi_img = get_satellite_preview_images(pred_data["state"], pred_data["crop"])
-        ic1, ic2 = st.columns(2)
-        if rgb_img and ndvi_img:
-            with ic1:
-                st.image(str(rgb_img), caption=f"{pred_data['state']} Sentinel-2 RGB Composite", use_container_width=True)
-            with ic2:
-                st.image(str(ndvi_img), caption=f"{pred_data['state']} MODIS/Sentinel NDVI Canopy Index Map", use_container_width=True)
-        else:
-            st.info(f"Using regional satellite canopy profile for **{pred_data['state']} ({pred_data['crop']})**.")
-
         uploaded_scene = st.file_uploader(
             "Upload Custom Drone / Satellite Scene (Optional)",
             type=["png", "jpg", "jpeg"],
@@ -887,7 +942,7 @@ def prediction_panel(models_dict, reference_df, states, default_state, default_y
         )
         if uploaded_scene:
             st.image(uploaded_scene, caption="Uploaded Field Image", width=260)
-        st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def home_dashboard(data, models_dict):
